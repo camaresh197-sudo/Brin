@@ -9,7 +9,7 @@ import {
   type AuthenticationResponseJSON,
   type RegistrationResponseJSON,
 } from '@simplewebauthn/server';
-import { chatWithFallback, providerChain, type Fetcher } from '../src/llm.ts';
+import { chatWithFallback, designMessages, providerChain, type Fetcher } from '../src/llm.ts';
 import { PART_KEYS } from '../src/data.ts';
 import { LoginLimiter, SESSION_COOKIE, SESSION_MS, SessionStore, readCookie } from './auth.ts';
 import { hashPassword, verifyPassword } from './password.ts';
@@ -40,12 +40,6 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
 };
-
-const SYSTEM_PROMPT =
-  'You design small browser game prototypes. Reply with JSON only, no prose: ' +
-  '{"title": string, "summary": string, "rules": string[], ' +
-  '"controls": string[], "winCondition": string, "loseCondition": string}. ' +
-  'Keep it to a few short items each. Use the five parts the user gives.';
 
 function send(res: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}): void {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers });
@@ -276,14 +270,10 @@ export function createAppServer(options: ServerOptions): Server {
       }
       const idea = (body as { idea?: unknown })?.idea;
       if (!isIdea(idea)) return send(res, 400, { error: 'Send an idea with all five parts.' });
-      const parts = PART_KEYS.map((key) => `${key}: ${idea[key]}`).join('\n');
       try {
         const result = await chatWithFallback(
           chain,
-          [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: parts },
-          ],
+          designMessages(idea, PART_KEYS),
           { fetcher: options.fetcher, maxTokens: 800 },
         );
         return send(res, 200, result);

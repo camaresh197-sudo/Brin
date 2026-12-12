@@ -90,3 +90,20 @@ export async function chatWithFallback(
 
   throw new Error(`All providers failed (${failures.join('; ')}).`);
 }
+
+const DESIGN_PROMPT =
+  'You design small browser game prototypes. Reply with JSON only, no prose: ' +
+  '{"title": string, "summary": string, "rules": string[], ' +
+  '"controls": string[], "winCondition": string, "loseCondition": string}. ' +
+  'Keep it to a few short items each. Use the five parts the user gives.';
+
+/** Messages asking the model for a game design from the five parts of an idea. */
+export function designMessages(
+  idea: Record<string, string>,
+  partKeys: readonly string[],
+): { role: 'system' | 'user'; content: string }[] {
+  return [
+    { role: 'system', content: DESIGN_PROMPT },
+    { role: 'user', content: partKeys.map((key) => `${key}: ${idea[key]}`).join('\n') },
+  ];
+}

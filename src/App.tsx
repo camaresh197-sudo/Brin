@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { PART_KEYS, PARTS, type PartKey } from './data';
 import { NO_LOCKS, formatIdea, rerollPart, rollIdea, type Idea, type Locks } from './generator';
 import ClipPreview from './ClipPreview';
+import KeySettings from './KeySettings';
+import { Capacitor } from '@capacitor/core';
+import { chatWithFallback, designMessages, providerChain } from './llm';
+import { loadKeys } from './keys';
 import { addSaved, loadSaved, persistSaved, removeSaved, sameIdea, type SavedIdea } from './saved';
 
 export default function App() {
@@ -45,6 +49,13 @@ export default function App() {
   const generateDesign = async () => {
     setDesign({ state: 'loading', text: '', note: '' });
     try {
+      if (Capacitor.isNativePlatform()) {
+        // The app calls the model directly, with keys stored on this device.
+        const chain = providerChain(loadKeys());
+        const result = await chatWithFallback(chain, designMessages(idea, PART_KEYS), { maxTokens: 800 });
+        setDesign({ state: 'done', text: result.text, note: `Written by ${result.provider}` });
+        return;
+      }
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -133,6 +144,8 @@ export default function App() {
           )}
         </section>
       )}
+
+      {Capacitor.isNativePlatform() && <KeySettings />}
 
       <ClipPreview idea={idea} />
 
