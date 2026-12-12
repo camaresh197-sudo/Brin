@@ -310,3 +310,23 @@ button.primary {
   width: 100%;
   margin-bottom: 1rem;
 }
+
+.reset {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+
+.reset h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+button.link {
+  border: none;
+  background: none;
+  padding: 0;
+  margin-top: 1rem;
+  color: var(--muted);
+  text-decoration: underline;
+}

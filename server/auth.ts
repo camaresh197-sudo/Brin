@@ -37,6 +37,10 @@ export class SessionStore {
     return true;
   }
 
+  revokeAll(): void {
+    this.sessions.clear();
+  }
+
   revoke(token: string | undefined): void {
     if (token) this.sessions.delete(token);
   }

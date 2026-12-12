@@ -40,6 +40,8 @@ so they never reach the browser.
    npm run set-password
    ```
 
+   You can skip this if you use the email reset in step 3 instead.
+
 2. Start the server:
 
    ```bash
@@ -48,7 +50,23 @@ so they never reach the browser.
    npm run serve      # builds dist/ and starts the server on port 8080
    ```
 
-3. Optional: add a passkey so you can sign in with Face ID, a fingerprint, or
+3. Set up email for password codes. The server emails a 6-digit code to you
+   when you choose **Set or reset password by email** on the login screen.
+   Set these environment variables before starting the server:
+
+   ```bash
+   export SMTP_HOST='smtp.gmail.com'
+   export SMTP_PORT='465'
+   export SMTP_USER='your.address@gmail.com'
+   export SMTP_PASS='your-app-password'   # a Gmail app password, not your normal one
+   export MAIL_TO='your.address@gmail.com'
+   ```
+
+   For Gmail, create the app password at myaccount.google.com under Security,
+   which requires 2-Step Verification to be on. Codes expire after 10 minutes,
+   allow five tries, and can be requested once a minute.
+
+4. Optional: add a passkey so you can sign in with Face ID, a fingerprint, or
    your device PIN. Log in with your password, press **Add passkey**, and
    follow the device prompt. Passkeys are stored in `data/passkeys.json` as
    public keys only.

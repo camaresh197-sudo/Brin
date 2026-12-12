@@ -17,12 +17,14 @@ async function postJson<T>(url: string, body?: unknown): Promise<{ ok: boolean; 
 export default function Gate({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('checking');
   const [passkeyCount, setPasskeyCount] = useState(0);
+  const [hasPassword, setHasPassword] = useState(true);
 
   useEffect(() => {
     fetch('/api/session')
       .then((r) => r.json())
-      .then((data: { authenticated?: boolean; passkeys?: number }) => {
+      .then((data: { authenticated?: boolean; passkeys?: number; hasPassword?: boolean }) => {
         setPasskeyCount(data.passkeys ?? 0);
+        setHasPassword(data.hasPassword ?? false);
         setStatus(data.authenticated ? 'in' : 'out');
       })
       .catch(() => setStatus('out'));
@@ -33,6 +35,7 @@ export default function Gate({ children }: { children: ReactNode }) {
     return (
       <Login
         passkeyCount={passkeyCount}
+        hasPassword={hasPassword}
         onLoggedIn={() => setStatus('in')}
       />
     );
@@ -47,8 +50,9 @@ export default function Gate({ children }: { children: ReactNode }) {
           className="ghost"
           onClick={async () => {
             await postJson('/api/logout');
-            const session = (await fetch('/api/session').then((r) => r.json())) as { passkeys?: number };
+            const session = (await fetch('/api/session').then((r) => r.json())) as { passkeys?: number; hasPassword?: boolean };
             setPasskeyCount(session.passkeys ?? 0);
+            setHasPassword(session.hasPassword ?? false);
             setStatus('out');
           }}
         >
@@ -90,7 +94,7 @@ function PasskeyAdder() {
   );
 }
 
-function Login({ passkeyCount, onLoggedIn }: { passkeyCount: number; onLoggedIn: () => void }) {
+function Login({ passkeyCount, hasPassword, onLoggedIn }: { passkeyCount: number; hasPassword: boolean; onLoggedIn: () => void }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -132,6 +136,7 @@ function Login({ passkeyCount, onLoggedIn }: { passkeyCount: number; onLoggedIn:
   };
 
   return (
+    <>
     <form className="login" onSubmit={submit}>
       <h1>Brin</h1>
       {passkeyCount > 0 && (
@@ -156,5 +161,86 @@ function Login({ passkeyCount, onLoggedIn }: { passkeyCount: number; onLoggedIn:
         <span role="alert" className="hint">{error}</span>
       </div>
     </form>
+    <div className="login"><ResetByEmail firstTime={!hasPassword} /></div>
+    </>
+  );
+}
+
+/** Emails a code to the owner, then sets a new password with it. */
+function ResetByEmail({ firstTime }: { firstTime: boolean }) {
+  const [open, setOpen] = useState(firstTime);
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const sendCode = async () => {
+    setBusy(true);
+    setMessage('');
+    const res = await postJson<{ sent?: boolean }>('/api/setup/send-code');
+    setBusy(false);
+    if (res.ok) {
+      setCodeSent(true);
+      setMessage('Code sent to your email. It expires in 10 minutes.');
+    } else {
+      setMessage(res.data.error ?? 'Could not send the code.');
+    }
+  };
+
+  const confirm = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMessage('');
+    const res = await postJson<{ reset?: boolean }>('/api/setup/confirm', { code, password: newPassword });
+    setBusy(false);
+    if (res.ok) {
+      setCodeSent(false);
+      setCode('');
+      setNewPassword('');
+      setOpen(false);
+      setMessage('Password saved. Log in with it now.');
+    } else {
+      setMessage(res.data.error ?? 'Could not set the password.');
+    }
+  };
+
+  if (!open) {
+    return (
+      <button type="button" className="ghost link" onClick={() => setOpen(true)}>
+        Set or reset password by email
+      </button>
+    );
+  }
+
+  return (
+    <div className="reset">
+      <h2>{firstTime ? 'Set your password' : 'Reset password by email'}</h2>
+      {!codeSent ? (
+        <button type="button" onClick={sendCode} disabled={busy}>
+          Email me a code
+        </button>
+      ) : (
+        <form onSubmit={confirm}>
+          <label className="keys-field">
+            <span>Code from email</span>
+            <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+          <label className="keys-field">
+            <span>New password (10+ characters)</span>
+            <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          </label>
+          <div className="keys-actions">
+            <button type="submit" className="primary" disabled={busy || !code || newPassword.length < 10}>
+              Save password
+            </button>
+            <button type="button" className="ghost" onClick={sendCode} disabled={busy}>
+              Send a new code
+            </button>
+          </div>
+        </form>
+      )}
+      <p role="status" className="hint">{message}</p>
+    </div>
   );
 }

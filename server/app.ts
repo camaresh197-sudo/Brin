@@ -12,7 +12,9 @@ import {
 import { chatWithFallback, providerChain, type Fetcher } from '../src/llm.ts';
 import { PART_KEYS } from '../src/data.ts';
 import { LoginLimiter, SESSION_COOKIE, SESSION_MS, SessionStore, readCookie } from './auth.ts';
-import { verifyPassword } from './password.ts';
+import { hashPassword, verifyPassword } from './password.ts';
+import { SetupCode } from './setup-code.ts';
+import type { CodeSender } from './mailer.ts';
 import { readJsonFile, writeJsonFile, type AuthFile, type StoredPasskey } from './store.ts';
 
 export interface ServerOptions {
@@ -24,6 +26,7 @@ export interface ServerOptions {
   openrouterKey?: string;
   staticDir: string;
   fetcher?: Fetcher;
+  sendCode?: CodeSender | null;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -68,6 +71,7 @@ function isIdea(value: unknown): value is Record<(typeof PART_KEYS)[number], str
 
 export function createAppServer(options: ServerOptions): Server {
   const sessions = new SessionStore();
+  const setupCode = new SetupCode();
   const limiter = new LoginLimiter();
   const chain = providerChain({ groq: options.groqKey, openrouter: options.openrouterKey });
   const staticRoot = resolve(options.staticDir);
@@ -100,8 +104,43 @@ export function createAppServer(options: ServerOptions): Server {
       return send(res, 200, {
         authenticated: isAuthed(req),
         passkeys: passkeys.length,
+        hasPassword: Boolean(authFile.passwordHash),
         providers: chain.map((p) => p.name),
       });
+    }
+
+    if (path === '/api/setup/send-code' && req.method === 'POST') {
+      if (!options.sendCode) return send(res, 503, { error: 'Email is not set up on the server yet.' });
+      if (!setupCode.canSend()) return send(res, 429, { error: 'Wait a minute before asking for another code.' });
+      const code = setupCode.issue();
+      try {
+        await options.sendCode(code);
+      } catch {
+        return send(res, 502, { error: 'The code could not be emailed. Check the email settings.' });
+      }
+      return send(res, 200, { sent: true });
+    }
+
+    if (path === '/api/setup/confirm' && req.method === 'POST') {
+      if (limiter.isLocked(ip)) return send(res, 429, { error: 'Too many attempts. Wait a minute.' });
+      let body: { code?: unknown; password?: unknown };
+      try {
+        body = (await readJson(req)) as typeof body;
+      } catch {
+        return send(res, 400, { error: 'Bad request.' });
+      }
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (password.length < 10) return send(res, 400, { error: 'Use at least 10 characters.' });
+      const code = typeof body.code === 'string' ? body.code : '';
+      if (!setupCode.check(code)) {
+        limiter.recordFailure(ip);
+        return send(res, 401, { error: 'Wrong or expired code.' });
+      }
+      limiter.reset(ip);
+      await writeJsonFile(options.authFile, { ...authFile, passwordHash: await hashPassword(password) });
+      // A reset signs out every existing session.
+      sessions.revokeAll();
+      return send(res, 200, { reset: true });
     }
 
     if (path === '/api/logout' && req.method === 'POST') {
