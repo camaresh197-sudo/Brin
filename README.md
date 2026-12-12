@@ -33,14 +33,10 @@ npm run build      # type check and production build into dist/
 The app runs behind a small Node server. The server holds your provider keys,
 so they never reach the browser.
 
-1. Set your password once. It is stored as a scrypt hash in `data/auth.json`,
-   never as plain text. You type it twice, and nothing is echoed:
-
-   ```bash
-   npm run set-password
-   ```
-
-   You can skip this if you use the email reset in step 3 instead.
+1. Set your password on first start. If no password is saved yet, the server
+   asks for one in the terminal: type it twice, nothing is echoed, and only a
+   scrypt hash is saved to `data/auth.json`. You can also run
+   `npm run set-password` at any time.
 
 2. Start the server:
 
