@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { PART_KEYS, PARTS, type PartKey } from './data';
 import { NO_LOCKS, formatIdea, rerollPart, rollIdea, type Idea, type Locks } from './generator';
 import ClipPreview from './ClipPreview';
-import KeySettings from './KeySettings';
 import { addSaved, loadSaved, persistSaved, removeSaved, sameIdea, type SavedIdea } from './saved';
 
 export default function App() {
@@ -10,6 +9,11 @@ export default function App() {
   const [locks, setLocks] = useState<Locks>(NO_LOCKS);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState<SavedIdea[]>(loadSaved);
+  const [design, setDesign] = useState<{ state: 'idle' | 'loading' | 'done' | 'error'; text: string; note: string }>({
+    state: 'idle',
+    text: '',
+    note: '',
+  });
 
   useEffect(() => persistSaved(saved), [saved]);
 
@@ -35,6 +39,22 @@ export default function App() {
       onDone?.();
     } catch {
       // Clipboard may be blocked; the user can still read the idea on screen.
+    }
+  };
+
+  const generateDesign = async () => {
+    setDesign({ state: 'loading', text: '', note: '' });
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idea }),
+      });
+      const data = (await res.json()) as { text?: string; provider?: string; error?: string };
+      if (!res.ok || !data.text) throw new Error(data.error ?? 'Generation failed.');
+      setDesign({ state: 'done', text: data.text, note: `Written by ${data.provider}` });
+    } catch (error) {
+      setDesign({ state: 'error', text: '', note: error instanceof Error ? error.message : 'Generation failed.' });
     }
   };
 
@@ -93,9 +113,26 @@ export default function App() {
         <button type="button" onClick={saveCurrent} disabled={alreadySaved}>
           {alreadySaved ? 'Saved' : 'Save idea'}
         </button>
+        <button type="button" onClick={generateDesign} disabled={design.state === 'loading'}>
+          {design.state === 'loading' ? 'Writing…' : 'Generate game design'}
+        </button>
       </div>
 
-      <KeySettings onChange={() => {}} />
+      {design.state !== 'idle' && (
+        <section className="design" aria-live="polite">
+          <h2>Game design</h2>
+          {design.state === 'error' ? (
+            <p className="hint">{design.note}</p>
+          ) : design.state === 'done' ? (
+            <>
+              <pre className="design-text">{design.text}</pre>
+              <p className="hint">{design.note}</p>
+            </>
+          ) : (
+            <p className="hint">Asking the model…</p>
+          )}
+        </section>
+      )}
 
       <ClipPreview idea={idea} />
 

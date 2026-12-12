@@ -19,7 +19,7 @@ meant to recreate an existing game.
 
 ## Getting started
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.6 or newer (the server runs TypeScript directly).
 
 ```bash
 npm install
@@ -27,6 +27,23 @@ npm run dev        # local dev server
 npm test           # unit tests
 npm run build      # type check and production build into dist/
 ```
+
+## Running the password-protected app
+
+The app runs behind a small Node server. The server holds your provider keys,
+so they never reach the browser. Only the password you set can unlock it.
+
+```bash
+export APP_PASSWORD='choose-a-long-password'
+export GROQ_API_KEY='your-groq-key'            # optional
+export OPENROUTER_API_KEY='your-openrouter-key' # optional fallback
+npm run serve      # builds dist/ and starts the server on port 8080
+```
+
+Groq is tried first; OpenRouter is used if Groq fails. Failed logins are
+blocked for a minute after five tries. Sessions last seven days and are lost
+when the server restarts. The server is plain HTTP, so put it behind HTTPS
+before using it outside your own machine.
 
 ## Editing the ideas
 
@@ -36,7 +53,8 @@ remove entries freely; the generator picks from whatever is there.
 ## Deployment
 
 Pushes to `main` build the site and publish it to GitHub Pages through
-`.github/workflows/deploy.yml`. In the repository settings, set
+`.github/workflows/deploy.yml`. GitHub Pages cannot run the server, so the
+password-protected app needs its own host. In the repository settings, set
 **Pages → Build and deployment → Source** to **GitHub Actions**.
 
 The Vite base path is set from the repository name during the build, so the

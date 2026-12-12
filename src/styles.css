@@ -260,3 +260,42 @@ button.primary {
   flex-wrap: wrap;
   margin-top: 0.9rem;
 }
+
+.gate,
+.login {
+  max-width: 360px;
+  margin: 4rem auto;
+  padding: 0 1.25rem;
+}
+
+.login h1 {
+  margin-bottom: 1rem;
+}
+
+.logout-row {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.design {
+  margin-top: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+}
+
+.design h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.design-text {
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
