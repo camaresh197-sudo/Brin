@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "start": "node --experimental-strip-types server/main.ts",
-    "serve": "npm run build && npm run start"
+    "serve": "npm run build && npm run start",
+    "ask": "node --experimental-strip-types scripts/ask.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
