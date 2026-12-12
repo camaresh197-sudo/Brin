@@ -5,3 +5,11 @@ dist
 .env
 .env.*
 data/
+
+# Android build output and local SDK path
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/.idea/
+*.apk
