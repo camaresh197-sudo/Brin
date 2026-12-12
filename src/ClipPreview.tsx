@@ -77,6 +77,18 @@ export default function ClipPreview({ idea }: { idea: Idea }) {
     }
   }, [game, idea, running]);
 
+  // Touch buttons hold the same keys the keyboard uses.
+  const hold = (key: string) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      e.preventDefault();
+      keys.current.add(key);
+    },
+    onPointerUp: () => keys.current.delete(key),
+    onPointerLeave: () => keys.current.delete(key),
+    onPointerCancel: () => keys.current.delete(key),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  });
+
   const play = () => {
     setGame(newGame());
     setRunning(true);
@@ -91,6 +103,17 @@ export default function ClipPreview({ idea }: { idea: Idea }) {
         </button>
       </div>
       <canvas ref={canvasRef} width={WORLD.width} height={WORLD.height} className="clip-canvas" tabIndex={0} aria-label="Playable demo" />
+      <div className="touch-controls" aria-label="Touch controls">
+        <button type="button" className="touch-btn" aria-label="Move left" {...hold('ArrowLeft')}>
+          ◀
+        </button>
+        <button type="button" className="touch-btn" aria-label="Jump" {...hold(' ')}>
+          Jump
+        </button>
+        <button type="button" className="touch-btn" aria-label="Move right" {...hold('ArrowRight')}>
+          ▶
+        </button>
+      </div>
     </section>
   );
 }
