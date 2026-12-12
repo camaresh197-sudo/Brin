@@ -205,3 +205,22 @@ button.primary {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.clip {
+  margin-top: 2.5rem;
+}
+
+.clip-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: block;
+  outline: none;
+}
+
+.clip-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
