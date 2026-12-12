@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { PART_KEYS, PARTS, type PartKey } from './data';
 import { NO_LOCKS, formatIdea, rerollPart, rollIdea, type Idea, type Locks } from './generator';
 import ClipPreview from './ClipPreview';
+import KeySettings from './KeySettings';
 import { addSaved, loadSaved, persistSaved, removeSaved, sameIdea, type SavedIdea } from './saved';
 
 export default function App() {
@@ -93,6 +94,8 @@ export default function App() {
           {alreadySaved ? 'Saved' : 'Save idea'}
         </button>
       </div>
+
+      <KeySettings onChange={() => {}} />
 
       <ClipPreview idea={idea} />
 
