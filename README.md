@@ -31,18 +31,36 @@ npm run build      # type check and production build into dist/
 ## Running the password-protected app
 
 The app runs behind a small Node server. The server holds your provider keys,
-so they never reach the browser. Only the password you set can unlock it.
+so they never reach the browser.
 
-```bash
-export APP_PASSWORD='choose-a-long-password'
-export GROQ_API_KEY='your-groq-key'            # optional
-export OPENROUTER_API_KEY='your-openrouter-key' # optional fallback
-npm run serve      # builds dist/ and starts the server on port 8080
-```
+1. Set your password once. It is stored as a scrypt hash in `data/auth.json`,
+   never as plain text. You type it twice, and nothing is echoed:
+
+   ```bash
+   npm run set-password
+   ```
+
+2. Start the server:
+
+   ```bash
+   export GROQ_API_KEY='your-groq-key'             # optional
+   export OPENROUTER_API_KEY='your-openrouter-key' # optional fallback
+   npm run serve      # builds dist/ and starts the server on port 8080
+   ```
+
+3. Optional: add a passkey so you can sign in with Face ID, a fingerprint, or
+   your device PIN. Log in with your password, press **Add passkey**, and
+   follow the device prompt. Passkeys are stored in `data/passkeys.json` as
+   public keys only.
+
+Passkeys are tied to the site address. For a real host, set `RP_ID` to the
+domain (for example `brin.example.com`) and `ORIGIN` to the full HTTPS address
+(for example `https://brin.example.com`) before adding passkeys. Passkeys
+registered on `localhost` will not work on another address.
 
 Groq is tried first; OpenRouter is used if Groq fails. Failed logins are
 blocked for a minute after five tries. Sessions last seven days and are lost
-when the server restarts. The server is plain HTTP, so put it behind HTTPS
+when the server restarts. The server speaks plain HTTP, so put it behind HTTPS
 before using it outside your own machine.
 
 ## Editing the ideas

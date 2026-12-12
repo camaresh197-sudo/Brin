@@ -1,19 +1,22 @@
+import { resolve } from 'node:path';
 import { createAppServer } from './app.ts';
 
-const password = process.env.APP_PASSWORD ?? '';
-if (!password) {
-  console.error('Set APP_PASSWORD before starting the server.');
-  process.exit(1);
-}
+const port = Number(process.env.PORT ?? 8080);
+const rpID = process.env.RP_ID ?? 'localhost';
+const origin = process.env.ORIGIN ?? `http://localhost:${port}`;
+const authFile = resolve(process.env.AUTH_FILE ?? 'data/auth.json');
+
 if (!process.env.GROQ_API_KEY && !process.env.OPENROUTER_API_KEY) {
   console.warn('No GROQ_API_KEY or OPENROUTER_API_KEY set: login works, but generation will fail.');
 }
 
-const port = Number(process.env.PORT ?? 8080);
 const server = createAppServer({
-  password,
+  authFile,
+  passkeysFile: resolve(process.env.PASSKEYS_FILE ?? 'data/passkeys.json'),
+  rpID,
+  origin,
   groqKey: process.env.GROQ_API_KEY,
   openrouterKey: process.env.OPENROUTER_API_KEY,
   staticDir: process.env.STATIC_DIR ?? 'dist',
 });
-server.listen(port, () => console.log(`Brin listening on http://localhost:${port}`));
+server.listen(port, () => console.log(`Brin listening on ${origin}`));

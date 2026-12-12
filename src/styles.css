@@ -299,3 +299,14 @@ button.primary {
   font-size: 0.9rem;
   margin: 0 0 0.5rem;
 }
+
+.passkey-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.login button.wide {
+  width: 100%;
+  margin-bottom: 1rem;
+}
