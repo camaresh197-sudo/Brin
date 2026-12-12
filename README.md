@@ -14,6 +14,8 @@ meant to recreate an existing game.
 - Roll a full idea from five word lists.
 - Reroll any single part, or lock parts you like and roll the rest.
 - Copy the current idea as plain text.
+- Save ideas to a board below the roll. Saved ideas stay in this browser
+  (localStorage), can be loaded back into the roll, copied, removed, or cleared.
 
 ## Getting started
 
@@ -46,10 +48,7 @@ site works at `https://<user>.github.io/<repo>/`.
 src/
   data.ts         word lists for each part
   generator.ts    rolling, rerolling and locking logic (pure, tested)
+  saved.ts        saved ideas board: add, remove, load and save to storage
   App.tsx         UI
   styles.css      styles, with light and dark themes
 ```
-
-## Roadmap
-
-- Saved ideas board (planned for a later change)
