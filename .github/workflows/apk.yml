@@ -19,7 +19,7 @@ jobs:
       - run: npm test
       - run: npm run apk
       - uses: actions/upload-artifact@v4
-        with: { name: demiurge-apk, path: release/demiurge.apk }
+        with: { name: gallows-hand-apk, path: release/gallows-hand.apk }
       - if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$GITHUB_REF_NAME" release/demiurge.apk --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" release/gallows-hand.apk --generate-notes
         env: { GH_TOKEN: '${{ github.token }}' }

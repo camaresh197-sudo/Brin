@@ -1,46 +1,42 @@
-# Demiurge
+# Gallows Hand
 
-An Android god game. You run a universe of planets: seed them, rule them, or break them.
+A roguelike poker game for Android. Every poker hand you play is an attack, and every enemy plays back.
 
-**Install:** download [`release/demiurge.apk`](release/demiurge.apk) on an Android 8.0+ phone, open it, and allow
-installs from your browser or file manager when asked. It works offline and asks for no permissions beyond vibration.
+## Install
 
-## How it plays
+1. Download [`release/gallows-hand.apk`](release/gallows-hand.apk) to your phone.
+2. Open it. Android will ask you to allow installs from your browser or file app.
+3. Play. It works offline and asks for no permissions except vibration.
 
-- **Four scales.** Universe, galaxy, star system, planet, plus a buildable city on every inhabited world.
-  Tap to go in; the back button or a pinch goes out.
-- **Climate decides life.** Temperature, water, air, toxins, radiation and fertility set one of eleven biomes. Each breeds
-  its own plants, animals and people, drawn procedurally. Life adapts to slow change and dies to sudden change.
-- **A decree per planet.** Free will, Nurture, Dominion (you place every building and set the focus) or Doom.
-- **Three paths.** 44 powers across Creation, Dominion and Destruction. Using a path ranks it up and unlocks more.
-- **Empires.** From the Atomic age, peoples meet, trade, ally, colonise and go to war. You can push them either way.
-- **Disasters.** Fifteen kinds, from wildfires to a universe-wide entropy wave. Most give a warning: avert it, allow it, or
-  amplify it for profit.
-- **Currency.** Worlds pay *essence* for life, faith, tribute or suffering. Milestones pay *relics*, which buy permanent gifts.
-  Timed power-ups cost essence, and comets are worth tapping.
+Needs Android 8.0 or newer.
 
-## Development
+## How to play
 
-Needs Node 20+, JDK 17+ and the Android SDK (`ANDROID_HOME`, platform 35).
+- Tap up to five cards, then **Play hand**. The line above your cards shows exactly what the hand will do.
+- Bad cards? **Discard** them and draw new ones, twice a turn.
+- The enemy acts after every hand you play. Its next move is always shown above it.
+- Damage is the value of the hand plus the value of each scoring card.
+- Suits matter: ♠ adds 4 damage, ♥ heals 1, ♣ gives 3 guard, ♦ pays 1 gold.
+- Enemies have house rules, such as halving the damage of small hands or sealing your cards. Read them.
 
-```bash
+Between fights you pick a route through three acts, each ending in a boss. On the way you collect charms, tonics and marked cards, and train the hands you like. Death ends the run. Bosses unlock three more players, and winning unlocks higher stakes.
+
+## Develop
+
+```
 npm install
-npm run dev     # play in a browser
-npm test        # simulation tests
-npm run apk     # builds release/demiurge.apk
+npm run dev      # play in a browser
+npm test         # rules and balance
+npm run apk      # build release/gallows-hand.apk (needs JDK 17+ and the Android SDK)
 ```
 
-| Path | What it holds |
-| --- | --- |
-| `src/sim` | The whole simulation. Plain data in, plain data out, no rendering. Balance lives in `data.ts` |
-| `src/render` | three.js views: shader planets, galaxies, city diorama, effects |
-| `src/ui` | HUD, sheets and input |
-| `android` | A small WebView shell with file saves, haptics and full-screen handling |
+- `src/game/`: the rules and all content, with no dependence on the screen
+- `src/ui/`: the interface
+- `android/`: a small native shell that hosts the game
+- `tests/bot.ts`: an automatic player used to check balance
 
-The APK is signed with the public key in `android/sideload.keystore`, so builds from this repo can update each other. Anyone
-can sign with that key, so use a private one before publishing to a store.
+`android/sideload.keystore` is a public key, kept here so new builds can update an installed copy. Use your own private key for a store release.
 
 ## Credits
 
-Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, CC BY 3.0. Fonts: Grenze Gotisch and
-Alegreya Sans, SIL OFL. Rendering: three.js, MIT.
+Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fonts: Rye and Zilla Slab, SIL Open Font License.

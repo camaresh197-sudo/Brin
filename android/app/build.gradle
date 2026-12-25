@@ -1,10 +1,10 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'com.demiurge.game'
+    namespace 'com.gallowshand.game'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.demiurge.game'
+        applicationId 'com.gallowshand.game'
         minSdk 26
         targetSdk 35
         versionCode 1

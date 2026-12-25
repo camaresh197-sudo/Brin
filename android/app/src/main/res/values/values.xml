@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Demiurge</string>
-    <color name="ink">#0B0A12</color>
+    <string name="app_name">Gallows Hand</string>
+    <color name="ink">#1D0C10</color>
     <style name="Game" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ink</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

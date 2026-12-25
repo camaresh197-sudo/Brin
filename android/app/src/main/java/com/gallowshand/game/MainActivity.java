@@ -1,4 +1,4 @@
-package com.demiurge.game;
+package com.gallowshand.game;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -34,8 +34,8 @@ import java.nio.charset.StandardCharsets;
 
 /** Full-screen host for the game. Everything is served from the APK; there is no network access. */
 public class MainActivity extends Activity {
-    private static final String TAG = "Demiurge";
-    private static final String HOST = "game.demiurge.invalid";
+    private static final String TAG = "GallowsHand";
+    private static final String HOST = "game.gallowshand.invalid";
     private WebView web;
     private volatile String insets = "0,0,0,0";
 
@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     private void startWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0B0A12);
+        web.setBackgroundColor(0xFF1D0C10);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);

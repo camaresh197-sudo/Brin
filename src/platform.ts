@@ -1,7 +1,7 @@
 /** Bridge to the Android shell. In a plain browser everything falls back to web APIs. */
 interface NativeBridge { save(json: string): void; load(): string; vibrate(ms: number): void; insets(): string; exit(): void }
 declare global { interface Window { Native?: NativeBridge; __back?: () => boolean; __pause?: () => void; __resume?: () => void } }
-const KEY = 'demiurge.save';
+const KEY = 'gallowshand.save';
 export const saveGame = (json: string) => { try { window.Native ? window.Native.save(json) : localStorage.setItem(KEY, json); } catch (e) { console.warn('save failed', e); } };
 export const loadGame = (): string => { try { return (window.Native ? window.Native.load() : localStorage.getItem(KEY)) || ''; } catch { return ''; } };
 export const vibrate = (ms: number) => { try { window.Native ? window.Native.vibrate(ms) : navigator.vibrate?.(ms); } catch { /* no motor */ } };

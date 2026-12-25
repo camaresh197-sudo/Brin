@@ -7,5 +7,5 @@ cpSync('dist', `${assets}/www`, { recursive: true, filter: (f) => !f.endsWith('.
 const local = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
 execFileSync(existsSync(`android/${local}`) ? local : 'gradle', ['--no-daemon', '-q', 'assembleRelease'], { cwd: 'android', stdio: 'inherit' });
 mkdirSync('release', { recursive: true });
-cpSync('android/app/build/outputs/apk/release/app-release.apk', 'release/demiurge.apk');
-console.log('release/demiurge.apk');
+cpSync('android/app/build/outputs/apk/release/app-release.apk', 'release/gallows-hand.apk');
+console.log('release/gallows-hand.apk');

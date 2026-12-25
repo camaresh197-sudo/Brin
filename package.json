@@ -1,5 +1,5 @@
 {
-  "name": "demiurge",
+  "name": "gallows-hand",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -10,17 +10,15 @@
     "build": "npm run icons && tsc --noEmit && vite build",
     "apk": "npm run build && node scripts/apk.mjs"
   },
-  "dependencies": {
-    "@fontsource/alegreya-sans": "^5.3.1",
-    "@fontsource/grenze-gotisch": "^5.3.1",
-    "three": "^0.188.0"
-  },
   "devDependencies": {
     "@iconify-json/game-icons": "^1.2.4",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/rye": "^5.3.1",
+    "@fontsource/zilla-slab": "^5.3.1"
   }
 }
