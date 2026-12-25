@@ -1,6 +1,9 @@
-node_modules
-dist
+node_modules/
+dist/
+src/ui/icons.gen.ts
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/
+android/local.properties
 *.log
-.DS_Store
-.env
-.env.*

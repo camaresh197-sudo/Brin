@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.demiurge.game'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.demiurge.game'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        // Public sideloading key, kept in the repo so every build can update the last one.
+        // Use a private key of your own for a Play Store release.
+        sideload {
+            storeFile file('../sideload.keystore')
+            storePassword 'sideload'
+            keyAlias 'sideload'
+            keyPassword 'sideload'
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.sideload
+            minifyEnabled false
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

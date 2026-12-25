@@ -1,55 +1,46 @@
-# Brin
+# Demiurge
 
-A small browser app for brainstorming game ideas. Each idea combines five
-parts: **genre, core mechanic, setting, twist and constraint**. Roll them all
-at once, or reroll and lock individual parts to steer the idea.
+An Android god game. You run a universe of planets: seed them, rule them, or break them.
 
-Everything runs in the browser. There is no backend and no account.
+**Install:** download [`release/demiurge.apk`](release/demiurge.apk) on an Android 8.0+ phone, open it, and allow
+installs from your browser or file manager when asked. It works offline and asks for no permissions beyond vibration.
 
-All of the building blocks are original, generic phrases. Nothing here is
-meant to recreate an existing game.
+## How it plays
 
-## Features
+- **Four scales.** Universe, galaxy, star system, planet, plus a buildable city on every inhabited world.
+  Tap to go in; the back button or a pinch goes out.
+- **Climate decides life.** Temperature, water, air, toxins, radiation and fertility set one of eleven biomes. Each breeds
+  its own plants, animals and people, drawn procedurally. Life adapts to slow change and dies to sudden change.
+- **A decree per planet.** Free will, Nurture, Dominion (you place every building and set the focus) or Doom.
+- **Three paths.** 44 powers across Creation, Dominion and Destruction. Using a path ranks it up and unlocks more.
+- **Empires.** From the Atomic age, peoples meet, trade, ally, colonise and go to war. You can push them either way.
+- **Disasters.** Fifteen kinds, from wildfires to a universe-wide entropy wave. Most give a warning: avert it, allow it, or
+  amplify it for profit.
+- **Currency.** Worlds pay *essence* for life, faith, tribute or suffering. Milestones pay *relics*, which buy permanent gifts.
+  Timed power-ups cost essence, and comets are worth tapping.
 
-- Roll a full idea from five word lists.
-- Reroll any single part, or lock parts you like and roll the rest.
-- Copy the current idea as plain text.
+## Development
 
-## Getting started
-
-Requires Node.js 20 or newer.
+Needs Node 20+, JDK 17+ and the Android SDK (`ANDROID_HOME`, platform 35).
 
 ```bash
 npm install
-npm run dev        # local dev server
-npm test           # unit tests
-npm run build      # type check and production build into dist/
+npm run dev     # play in a browser
+npm test        # simulation tests
+npm run apk     # builds release/demiurge.apk
 ```
 
-## Editing the ideas
+| Path | What it holds |
+| --- | --- |
+| `src/sim` | The whole simulation. Plain data in, plain data out, no rendering. Balance lives in `data.ts` |
+| `src/render` | three.js views: shader planets, galaxies, city diorama, effects |
+| `src/ui` | HUD, sheets and input |
+| `android` | A small WebView shell with file saves, haptics and full-screen handling |
 
-Open `src/data.ts`. Each part is a list of strings under `options`. Add or
-remove entries freely; the generator picks from whatever is there.
+The APK is signed with the public key in `android/sideload.keystore`, so builds from this repo can update each other. Anyone
+can sign with that key, so use a private one before publishing to a store.
 
-## Deployment
+## Credits
 
-Pushes to `main` build the site and publish it to GitHub Pages through
-`.github/workflows/deploy.yml`. In the repository settings, set
-**Pages → Build and deployment → Source** to **GitHub Actions**.
-
-The Vite base path is set from the repository name during the build, so the
-site works at `https://<user>.github.io/<repo>/`.
-
-## Project layout
-
-```
-src/
-  data.ts         word lists for each part
-  generator.ts    rolling, rerolling and locking logic (pure, tested)
-  App.tsx         UI
-  styles.css      styles, with light and dark themes
-```
-
-## Roadmap
-
-- Saved ideas board (planned for a later change)
+Icons from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, CC BY 3.0. Fonts: Grenze Gotisch and
+Alegreya Sans, SIL OFL. Rendering: three.js, MIT.

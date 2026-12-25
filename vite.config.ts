@@ -1,9 +1,2 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-// GitHub Pages serves the site from /<repo-name>/, so the deploy workflow
-// sets BASE_PATH. Locally it falls back to the root.
-export default defineConfig({
-  plugins: [react()],
-  base: process.env.BASE_PATH ?? '/',
-});
+import { defineConfig } from 'vitest/config';
+export default defineConfig({ base: './', build: { target: 'es2020', cssTarget: 'chrome80', chunkSizeWarningLimit: 1200, modulePreload: { polyfill: false } }, test: { include: ['tests/**/*.test.ts'] } });
