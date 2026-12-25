@@ -80,6 +80,8 @@ export function restore(json: string): boolean {
 export function awayGain(now = Date.now()): number {
   if (!G.savedAt) return 0;
   const sec = Math.min(3600, (now - G.savedAt) / 1000);
+  // Counted once: resuming can be reported by both Android and the page.
+  G.savedAt = now;
   if (sec < 120) return 0;
   const n = Math.round(sec * G.income * 0.5);
   gain(n, true);
